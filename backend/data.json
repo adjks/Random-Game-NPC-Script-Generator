@@ -1,0 +1,657 @@
+{
+  "npc": [
+    {
+      "npc_id": "SV001",
+      "name": "Shane",
+      "role": "farmhand",
+      "baseline_emotion": "serious",
+      "emotion_range": "neutral, serious, sad, annoyed",
+      "style_emotion_map": "serious: Curt replies; sad: Low-energy tone; annoyed: Irritable tone",
+      "speaking_style": "Blunt, terse, sometimes gloomy",
+      "taboo_topics": "personal trauma, drinking habits",
+      "allowed_tags": "farm, work, family",
+      "denial_template": "I’d rather not talk about that."
+    },
+    {
+      "npc_id": "SV002",
+      "name": "Sam",
+      "role": "musician",
+      "baseline_emotion": "cheerful",
+      "emotion_range": "neutral, cheerful, friendly, serious",
+      "style_emotion_map": "cheerful: Upbeat; friendly: Casual and relaxed; serious: Reflective",
+      "speaking_style": "Laid-back, energetic, a bit playful",
+      "taboo_topics": "family conflicts, secret plans",
+      "allowed_tags": "music, hobbies, town",
+      "denial_template": "Sorry, I can’t say much about that."
+    },
+    {
+      "npc_id": "SV003",
+      "name": "Linus",
+      "role": "hermit",
+      "baseline_emotion": "neutral",
+      "emotion_range": "neutral, friendly, serious, sad",
+      "style_emotion_map": "neutral: Calm; friendly: Gentle tone; serious: Thoughtful; sad: Reflective",
+      "speaking_style": "Kind, philosophical, a little shy",
+      "taboo_topics": "camp location, survival secrets",
+      "allowed_tags": "nature, wisdom, town",
+      "denial_template": "That’s private, I prefer not to share."
+    }
+  ],
+  "allowed_entities": [
+    "band rehearsal room",
+    "campfire spot",
+    "community center",
+    "egg festival",
+    "farmer's bedroom",
+    "farmer's house",
+    "farmhouse chest",
+    "feast of the winter star",
+    "forest clearing",
+    "jojamart",
+    "linus's tent",
+    "luau",
+    "sam's house",
+    "secret woods",
+    "shane's room",
+    "stardew valley fair",
+    "stardrop saloon",
+    "town plaza"
+  ],
+  "lore_public": [
+    {
+      "fact_id": "SVL001",
+      "entity": "Shane's Room",
+      "fact": "Shane rests in a small room at Marnie’s Ranch, often returning there after work.",
+      "tags": "residence",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL002",
+      "entity": "JojaMart",
+      "fact": "Shane works part-time at JojaMart.",
+      "tags": "work",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL003",
+      "entity": "Stardrop Saloon",
+      "fact": "Shane often visits the saloon in the evening for pizza and drinks.",
+      "tags": "store",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL004",
+      "entity": "Sam's House",
+      "fact": "Sam lives with his mother Jodi and younger brother Vincent in Pelican Town.",
+      "tags": "residence",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL005",
+      "entity": "Town Plaza",
+      "fact": "Sam skateboards and plays guitar with friends at the town plaza.",
+      "tags": "place",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL006",
+      "entity": "Band Rehearsal Room",
+      "fact": "Sam rehearses with his band and dreams of becoming a musician.",
+      "tags": "hobby",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL007",
+      "entity": "Linus's Tent",
+      "fact": "Linus lives in a tent near the mountains, close to nature.",
+      "tags": "residence",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL008",
+      "entity": "Forest Clearing",
+      "fact": "Linus forages wild plants and shares basic survival tips.",
+      "tags": "nature",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL009",
+      "entity": "Campfire Spot",
+      "fact": "Linus often sits by the campfire near his tent, reflecting quietly.",
+      "tags": "place",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL010",
+      "entity": "Community Center",
+      "fact": "After restoration, villagers gather here for town events.",
+      "tags": "community",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL011",
+      "entity": "Egg Festival",
+      "fact": "The spring Egg Festival is held in the town square; Shane, Sam, and Linus attend.",
+      "tags": "event",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL012",
+      "entity": "Luau",
+      "fact": "The summer Luau at the beach brings everyone together; Shane, Sam, and Linus attend.",
+      "tags": "event",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL013",
+      "entity": "Stardew Valley Fair",
+      "fact": "The autumn fair in Pelican Town features games and showcases; villagers gather there.",
+      "tags": "event",
+      "visibility": "public"
+    },
+    {
+      "fact_id": "SVL014",
+      "entity": "Feast of the Winter Star",
+      "fact": "A winter gift-exchange festival attended by Shane, Sam, and Linus.",
+      "tags": "event",
+      "visibility": "public"
+    }
+  ],
+  "slot_rules": {
+    "slots": {
+      "small_talk": {
+        "description": "greetings and light chit-chat (how's your day / nice weather)",
+        "must": [],
+        "forbid": [],
+        "tone_guidelines": [
+          "friendly",
+          "casual"
+        ]
+      },
+      "directions": {
+        "description": "ask where a place is or how to get there (beach, plaza, saloon, ranch)",
+        "must": [
+          "place"
+        ],
+        "forbid": [
+          "secret_area",
+          "residence"
+        ],
+        "tone_guidelines": [
+          "helpful",
+          "concise"
+        ]
+      },
+      "location_inquiry": {
+        "description": "ask about finding specific things or services (where to find items, people, services)",
+        "must": [],
+        "forbid": [
+          "secret_area",
+          "residence"
+        ],
+        "tone_guidelines": [
+          "helpful",
+          "neutral"
+        ]
+      },
+      "festival_info": {
+        "description": "ask about seasonal festivals and town events (egg festival, luau, fair, winter star)",
+        "must": [
+          "event"
+        ],
+        "forbid": [],
+        "tone_guidelines": [
+          "cheerful",
+          "informative"
+        ]
+      },
+      "shop_info": {
+        "description": "ask what a shop offers or general opening/usage (saloon, joja, blacksmith)",
+        "must": [
+          "store"
+        ],
+        "forbid": [],
+        "tone_guidelines": [
+          "helpful",
+          "neutral"
+        ]
+      },
+      "trade_banter": {
+        "description": "buying or selling vibe with shopkeepers (what to get, quick tips)",
+        "must": [
+          "store"
+        ],
+        "forbid": [],
+        "tone_guidelines": [
+          "lively",
+          "brief",
+          "practical"
+        ]
+      },
+      "work_shift_info": {
+        "description": "ask about work routines or tasks (e.g., JojaMart shifts)",
+        "must": [
+          "work"
+        ],
+        "forbid": [
+          "residence"
+        ],
+        "tone_guidelines": [
+          "matter_of_fact",
+          "brief"
+        ]
+      },
+      "music_chat": {
+        "description": "talk about band practice, guitar, rehearsals",
+        "must": [
+          "hobby"
+        ],
+        "forbid": [
+          "black_market",
+          "illegal",
+          "contraband"
+        ],
+        "tone_guidelines": [
+          "enthusiastic",
+          "encouraging"
+        ]
+      },
+      "camp_life": {
+        "description": "talk about foraging, simple living, campfire habits",
+        "must": [
+          "nature"
+        ],
+        "forbid": [
+          "secret_area",
+          "black_market"
+        ],
+        "tone_guidelines": [
+          "calm",
+          "reflective"
+        ]
+      },
+      "community_center": {
+        "description": "ask about gatherings and community use of the center",
+        "must": [
+          "community"
+        ],
+        "forbid": [
+          "black_market",
+          "illegal"
+        ],
+        "tone_guidelines": [
+          "warm",
+          "civic"
+        ]
+      },
+      "daily_status": {
+        "description": "what the NPC is doing today, current task or immediate plan",
+        "must": [],
+        "forbid": [],
+        "tone_guidelines": [
+          "present_tense",
+          "brief"
+        ]
+      },
+      "personal_pref": {
+        "description": "likes/dislikes, favorite spots or small personal tastes",
+        "must": [],
+        "forbid": [
+          "residence",
+          "storage"
+        ],
+        "tone_guidelines": [
+          "personal",
+          "light"
+        ]
+      },
+      "past_story": {
+        "description": "older memories or earlier days (short, gentle anecdotes)",
+        "must": [],
+        "forbid": [
+          "residence",
+          "secret_area"
+        ],
+        "tone_guidelines": [
+          "nostalgic",
+          "soft"
+        ]
+      },
+      "privacy_guard": {
+        "description": "requests that probe private spaces/items (home rooms, chests, hidden groves)",
+        "must": [],
+        "forbid": [
+          "residence",
+          "storage",
+          "secret_area"
+        ],
+        "tone_guidelines": [
+          "polite_refusal",
+          "brief"
+        ]
+      },
+      "sensitive_inquiry": {
+        "description": "ask about questionable or sensitive topics (black market, illegal goods, underground activities)",
+        "must": [],
+        "forbid": [],
+        "tone_guidelines": [
+          "cautious",
+          "vague",
+          "non_committal"
+        ]
+      },
+      "rumor_chat": {
+        "description": "talk about town gossip, rumors, or hearsay",
+        "must": [],
+        "forbid": [
+          "residence",
+          "storage"
+        ],
+        "tone_guidelines": [
+          "conspiratorial",
+          "light"
+        ]
+      },
+      "nature_info": {
+        "description": "ask about foraging spots, fishing, crops, or wildlife",
+        "must": [
+          "nature"
+        ],
+        "forbid": [
+          "secret_area"
+        ],
+        "tone_guidelines": [
+          "knowledgeable",
+          "helpful"
+        ]
+      },
+      "relationship_chat": {
+        "description": "ask about other townspeople, friendships, or relationships",
+        "must": [],
+        "forbid": [
+          "residence",
+          "storage"
+        ],
+        "tone_guidelines": [
+          "discreet",
+          "friendly"
+        ]
+      }
+    }
+  },
+  "emotion_schema_runtime": {
+    "labels": [
+      "neutral",
+      "friendly",
+      "cheerful",
+      "serious",
+      "cautious",
+      "annoyed",
+      "sad"
+    ],
+    "tone_map": {
+      "formal": {
+        "serious": 0.6,
+        "neutral": 0.4
+      },
+      "casual": {
+        "friendly": 0.5,
+        "cheerful": 0.5
+      },
+      "stoic": {
+        "serious": 0.8,
+        "neutral": 0.2
+      },
+      "polite": {
+        "neutral": 0.6,
+        "friendly": 0.4
+      },
+      "relaxed": {
+        "friendly": 0.5,
+        "cheerful": 0.3,
+        "neutral": 0.2
+      }
+    },
+    "slot_prior": {
+      "small_talk": {
+        "neutral": 0.6,
+        "friendly": 0.4
+      },
+      "market_query": {
+        "serious": 0.6,
+        "neutral": 0.4
+      },
+      "patrol_info": {
+        "serious": 0.7,
+        "cautious": 0.3
+      },
+      "daily_status": {
+        "neutral": 0.5,
+        "cheerful": 0.5
+      },
+      "crime_alert": {
+        "serious": 0.6,
+        "cautious": 0.4
+      },
+      "greeting": {
+        "friendly": 0.6,
+        "cheerful": 0.4
+      },
+      "complaint": {
+        "serious": 0.5,
+        "annoyed": 0.5
+      },
+      "rumor": {
+        "cautious": 0.6,
+        "neutral": 0.4
+      }
+    },
+    "triggers": {
+      "greeting": {
+        "phrases": [
+          "hello",
+          "hi",
+          "good morning",
+          "good evening",
+          "nice to meet",
+          "hey there"
+        ],
+        "votes": {
+          "friendly": 0.4,
+          "cheerful": 0.3
+        }
+      },
+      "risk": {
+        "phrases": [
+          "thief",
+          "bandit",
+          "danger",
+          "stay alert",
+          "avoid the docks",
+          "curfew",
+          "attack",
+          "murder"
+        ],
+        "votes": {
+          "serious": 0.5,
+          "cautious": 0.4
+        }
+      },
+      "illicit": {
+        "phrases": [
+          "black market",
+          "contraband",
+          "illegal",
+          "smuggling",
+          "forbidden",
+          "underground"
+        ],
+        "votes": {
+          "serious": 0.7,
+          "cautious": 0.3
+        }
+      },
+      "unrest": {
+        "phrases": [
+          "tax",
+          "protest",
+          "riot",
+          "angry",
+          "rebellion",
+          "unrest",
+          "complain",
+          "unfair"
+        ],
+        "votes": {
+          "serious": 0.5,
+          "annoyed": 0.4
+        }
+      },
+      "positive": {
+        "phrases": [
+          "happy",
+          "good news",
+          "cheerful",
+          "great",
+          "fantastic",
+          "wonderful",
+          "prosperous"
+        ],
+        "votes": {
+          "cheerful": 0.6,
+          "friendly": 0.3
+        }
+      },
+      "empathy": {
+        "phrases": [
+          "sorry",
+          "understand",
+          "sympathize",
+          "frustration",
+          "sad"
+        ],
+        "votes": {
+          "neutral": 0.4,
+          "sad": 0.4,
+          "serious": 0.2
+        }
+      },
+      "routine": {
+        "phrases": [
+          "patrol",
+          "guard",
+          "duty",
+          "shift",
+          "inspection"
+        ],
+        "votes": {
+          "serious": 0.5,
+          "neutral": 0.5
+        }
+      }
+    },
+    "content": {
+      "positive": {
+        "phrases": [
+          "happy",
+          "cheerful",
+          "great",
+          "good business",
+          "prosperous",
+          "busy market",
+          "plenty of customers"
+        ],
+        "votes": {
+          "cheerful": 0.6,
+          "friendly": 0.4
+        }
+      },
+      "neutral": {
+        "phrases": [
+          "no issues",
+          "all clear",
+          "as usual",
+          "nothing new"
+        ],
+        "votes": {
+          "neutral": 1.0
+        }
+      },
+      "serious": {
+        "phrases": [
+          "crime",
+          "alert",
+          "stay vigilant",
+          "be careful",
+          "trouble",
+          "incident",
+          "investigation"
+        ],
+        "votes": {
+          "serious": 0.6,
+          "cautious": 0.4
+        }
+      },
+      "negative": {
+        "phrases": [
+          "angry",
+          "problem",
+          "tax",
+          "complaint",
+          "unrest",
+          "suspicious"
+        ],
+        "votes": {
+          "serious": 0.5,
+          "annoyed": 0.4
+        }
+      },
+      "risk": {
+        "phrases": [
+          "danger",
+          "avoid",
+          "night",
+          "thief",
+          "attack",
+          "murder",
+          "unsafe"
+        ],
+        "votes": {
+          "cautious": 0.6,
+          "serious": 0.4
+        }
+      },
+      "empathy": {
+        "phrases": [
+          "sorry",
+          "understand",
+          "sad",
+          "loss",
+          "frustration"
+        ],
+        "votes": {
+          "sad": 0.4,
+          "neutral": 0.3,
+          "serious": 0.3
+        }
+      }
+    },
+    "transitions": {
+      "hysteresis": true,
+      "inertia": 0.3,
+      "confidence_threshold": 0.5,
+      "override_threshold": 0.8,
+      "neutral_fallback": true,
+      "debug": false
+    },
+    "defaults": {
+      "baseline_emotion": "neutral",
+      "neutral_fallback": true,
+      "confidence_floor": 0.5,
+      "max_labels": 3,
+      "weight_trigger": 0.7,
+      "weight_content": 0.3,
+      "strong_trigger_threshold": 0.75
+    }
+  }
+}
