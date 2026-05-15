@@ -105,7 +105,10 @@ def _copy_evidence_rows(rows: list) -> list:
         if isinstance(row, dict):
             copied.append(dict(row))
         else:
-            copied.append(row)
+            try:
+                copied.append(dict(row))
+            except (TypeError, ValueError):
+                copied.append(row)
     return copied
 
 
