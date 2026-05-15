@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+import uuid
+from pathlib import Path
+from typing import Any, Protocol
+
+from qdrant_client import QdrantClient, models
+
+
+class EmbeddingProvider(Protocol):
+    size: int
+
+    def embed(self, text: str) -> list[float]:
+        ...
+
+
+class HashEmbeddingProvider:
+    def __init__(self, size: int = 128):
+        if size <= 0:
+            raise ValueError("Embedding size must be positive")
+        self.size = size
+
+    def embed(self, text: str) -> list[float]:
+        vector = [0.0] * self.size
+        for token in re.findall(r"\w+", text.lower()):
+            digest = hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest()
+            bucket = int.from_bytes(digest[:4], "big") % self.size
+            sign = 1.0 if digest[4] & 1 == 0 else -1.0
+            vector[bucket] += sign
+
+        norm = math.sqrt(sum(value * value for value in vector))
+        if norm == 0:
+            return vector
+        return [value / norm for value in vector]
+
+
+class VectorMemoryStore:
+    def __init__(
+        self,
+        qdrant_path: Path,
+        collection_name: str,
+        embedding_provider: EmbeddingProvider,
+    ):
+        self.client = QdrantClient(path=str(qdrant_path))
+        self.collection_name = collection_name
+        self.embedding_provider = embedding_provider
+        self._ensure_collection()
+
+    def upsert_memory(
+        self,
+        memory_id: str,
+        player_id: str,
+        npc_id: str,
+        text: str,
+    ) -> None:
+        self.client.upsert(
+            collection_name=self.collection_name,
+            points=[
+                models.PointStruct(
+                    id=self._point_id(player_id, npc_id, memory_id),
+                    vector=self.embedding_provider.embed(text),
+                    payload={
+                        "memory_id": memory_id,
+                        "player_id": player_id,
+                        "npc_id": npc_id,
+                        "text": text,
+                    },
+                )
+            ],
+            wait=True,
+        )
+
+    def search(
+        self,
+        player_id: str,
+        npc_id: str,
+        query: str,
+        limit: int = 5,
+    ) -> list[dict[str, Any]]:
+        if not self._has_searchable_content(query):
+            return []
+
+        query_filter = models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="player_id",
+                    match=models.MatchValue(value=player_id),
+                ),
+                models.FieldCondition(
+                    key="npc_id",
+                    match=models.MatchValue(value=npc_id),
+                ),
+            ]
+        )
+        points = self._search_points(
+            query_vector=self.embedding_provider.embed(query),
+            query_filter=query_filter,
+            limit=limit,
+        )
+
+        results = []
+        for point in points:
+            payload = dict(point.payload or {})
+            payload["score"] = point.score
+            results.append(payload)
+        return results
+
+    def _ensure_collection(self) -> None:
+        if self.client.collection_exists(self.collection_name):
+            self._validate_collection()
+            return
+
+        self.client.create_collection(
+            collection_name=self.collection_name,
+            vectors_config=models.VectorParams(
+                size=self.embedding_provider.size,
+                distance=models.Distance.COSINE,
+            ),
+        )
+
+    def _validate_collection(self) -> None:
+        collection_info = self.client.get_collection(self.collection_name)
+        vector_params = self._extract_vector_params(collection_info.config.params.vectors)
+        actual_size = vector_params.size
+        actual_distance = vector_params.distance
+
+        if actual_size != self.embedding_provider.size:
+            raise ValueError(
+                "Existing Qdrant collection vector size mismatch: "
+                f"expected {self.embedding_provider.size}, found {actual_size}."
+            )
+        if actual_distance != models.Distance.COSINE:
+            raise ValueError(
+                "Existing Qdrant collection distance mismatch: "
+                f"expected {models.Distance.COSINE}, found {actual_distance}."
+            )
+
+    def _search_points(
+        self,
+        query_vector: list[float],
+        query_filter: models.Filter,
+        limit: int,
+    ) -> list[Any]:
+        if hasattr(self.client, "search"):
+            return self.client.search(
+                collection_name=self.collection_name,
+                query_vector=query_vector,
+                query_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+            )
+
+        response = self.client.query_points(
+            collection_name=self.collection_name,
+            query=query_vector,
+            query_filter=query_filter,
+            limit=limit,
+            with_payload=True,
+        )
+        return response.points
+
+    @staticmethod
+    def _extract_vector_params(vectors_config: Any) -> models.VectorParams:
+        if isinstance(vectors_config, models.VectorParams):
+            return vectors_config
+
+        if isinstance(vectors_config, dict) and len(vectors_config) == 1:
+            candidate = next(iter(vectors_config.values()))
+            if isinstance(candidate, models.VectorParams):
+                return candidate
+
+        raise ValueError(
+            "Existing Qdrant collection uses an unsupported vector configuration."
+        )
+
+    @staticmethod
+    def _has_searchable_content(query: str) -> bool:
+        return bool(re.search(r"\w", query))
+
+    @staticmethod
+    def _point_id(player_id: str, npc_id: str, memory_id: str) -> str:
+        composite_key = "\x1f".join((player_id, npc_id, memory_id))
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, composite_key))
+
+    def close(self) -> None:
+        close_client = getattr(self.client, "close", None)
+        if callable(close_client):
+            close_client()
