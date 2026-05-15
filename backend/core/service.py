@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+from typing import Any
+
+from backend.agents import NPCAgentRuntime
+from backend.config import Settings
+from backend.core.pipeline import DialoguePipeline
+from backend.core.registry import NPCRegistry
+from backend.memory.store import MemoryStore
+from backend.memory.vector_store import HashEmbeddingProvider, VectorMemoryStore
+from backend.models import ChatRequest
+from backend.town.batch_generator import BatchStatusGenerator
+from backend.town.relationship_manager import RelationshipManager
+from backend.town.state_manager import TownStateManager
+
+
+class NPCService:
+    def __init__(
+        self,
+        settings: Settings,
+        agent_runtime: Any | None = None,
+    ):
+        self.settings = settings
+        self.registry = NPCRegistry.from_file(settings.data_path)
+        self.memory_store = MemoryStore(
+            settings.sqlite_path, settings.short_memory_limit
+        )
+        self.vector_store = VectorMemoryStore(
+            settings.qdrant_path,
+            settings.qdrant_collection,
+            HashEmbeddingProvider(),
+        )
+        self.relationship_manager = RelationshipManager(self.memory_store)
+        self._agent_runtime = agent_runtime
+        self.state_manager = TownStateManager(
+            self.registry, BatchStatusGenerator(agent_runtime)
+        )
+
+    @property
+    def agent_runtime(self) -> Any:
+        if self._agent_runtime is None:
+            self._agent_runtime = NPCAgentRuntime.from_settings(self.settings)
+        return self._agent_runtime
+
+    def health(self) -> dict[str, str]:
+        return {"status": "ok"}
+
+    def list_npcs(self):
+        return self.registry.list_npcs()
+
+    def get_npc(self, npc_id: str):
+        return self.registry.get_npc(npc_id)
+
+    def chat(self, request: ChatRequest):
+        pipeline = DialoguePipeline(
+            registry=self.registry,
+            memory_store=self.memory_store,
+            vector_store=self.vector_store,
+            relationship_manager=self.relationship_manager,
+            agent_runtime=self.agent_runtime,
+        )
+        return pipeline.chat(request.npc_id, request.player_id, request.message)
+
+    def get_statuses(self):
+        return self.state_manager.get_statuses()
+
+    def get_memories(self, player_id: str, npc_id: str) -> list[dict[str, Any]]:
+        return [
+            dict(record)
+            for record in self.memory_store.list_long_memories(player_id, npc_id)
+        ]
+
+    def get_relationship(self, player_id: str, npc_id: str):
+        return self.relationship_manager.get(player_id, npc_id)
