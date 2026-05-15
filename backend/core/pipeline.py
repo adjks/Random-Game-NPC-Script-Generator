@@ -32,8 +32,10 @@ class DialoguePipeline:
     def chat(self, npc_id: str, player_id: str, message: str) -> ChatResponse:
         npc_model = self.registry.get_npc(npc_id)
         npc = npc_model.model_dump()
-        route = route_message(message, self.registry.slot_rules())
-        guard = precheck_guardrails(message, npc, self.registry.allowed_entities())
+        route = route_message(message, _registry_value(self.registry, "slot_rules"))
+        guard = precheck_guardrails(
+            message, npc, set(_registry_value(self.registry, "allowed_entities"))
+        )
 
         evidence_result = {
             "flags": {"insufficient": False},
@@ -50,7 +52,7 @@ class DialoguePipeline:
                 message=message,
                 player_id=player_id,
                 npc_id=npc_id,
-                public_lore=self.registry.public_lore(),
+                public_lore=_registry_value(self.registry, "public_lore"),
                 route=route,
                 memory_store=self.memory_store,
                 vector_store=self.vector_store,
@@ -60,7 +62,7 @@ class DialoguePipeline:
                 npc=npc,
                 route=route,
                 last_emotion=None,
-                emotion_schema=self.registry.emotion_schema(),
+                emotion_schema=_registry_value(self.registry, "emotion_schema"),
             )
             if evidence_result["flags"]["insufficient"]:
                 reply = (
@@ -124,3 +126,10 @@ class DialoguePipeline:
                 }
             )
         return response
+
+
+def _registry_value(registry: Any, name: str) -> Any:
+    value = getattr(registry, name)
+    if callable(value):
+        return value()
+    return value
