@@ -97,3 +97,52 @@ class MemoryStore:
                 (player_id, npc_id, limit),
             )
             return list(cursor.fetchall())
+
+    def get_relationship(self, player_id: str, npc_id: str) -> dict[str, object]:
+        with self._connect() as connection:
+            cursor = connection.execute(
+                """
+                SELECT player_id, npc_id, score, level, last_delta, reason, updated_at
+                FROM relationships
+                WHERE player_id = ? AND npc_id = ?
+                """,
+                (player_id, npc_id),
+            )
+            row = cursor.fetchone()
+
+        if row is None:
+            return {
+                "player_id": player_id,
+                "npc_id": npc_id,
+                "score": 0,
+                "level": "stranger",
+                "last_delta": 0,
+                "reason": "initial state",
+                "updated_at": None,
+            }
+        return dict(row)
+
+    def save_relationship(
+        self,
+        player_id: str,
+        npc_id: str,
+        score: int,
+        level: str,
+        last_delta: int,
+        reason: str,
+    ) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO relationships
+                    (player_id, npc_id, score, level, last_delta, reason, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(player_id, npc_id) DO UPDATE SET
+                    score = excluded.score,
+                    level = excluded.level,
+                    last_delta = excluded.last_delta,
+                    reason = excluded.reason,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (player_id, npc_id, score, level, last_delta, reason),
+            )
