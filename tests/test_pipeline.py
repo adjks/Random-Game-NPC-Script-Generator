@@ -120,7 +120,23 @@ class FakeAgent:
         return {"reply": "Hey there.", "emotion": "friendly"}
 
 
-def build_pipeline(npc=None):
+class FakeDialogueLogger:
+    def __init__(self):
+        self.calls = []
+
+    def log(self, *args):
+        self.calls.append(args)
+
+
+class FakeAuditLogger:
+    def __init__(self):
+        self.calls = []
+
+    def log(self, payload):
+        self.calls.append(payload)
+
+
+def build_pipeline(npc=None, dialogue_logger=None, audit_logger=None):
     memory = FakeMemory()
     vector = FakeVector()
     relationship = FakeRelationship()
@@ -131,6 +147,8 @@ def build_pipeline(npc=None):
         vector_store=vector,
         relationship_manager=relationship,
         agent_runtime=agent,
+        dialogue_logger=dialogue_logger,
+        audit_logger=audit_logger,
     )
     return pipeline, memory, vector, relationship, agent
 
@@ -163,3 +181,19 @@ def test_pipeline_refuses_guardrail_and_skips_agent():
     assert agent.calls == []
     assert len(memory.dialogue) == 2
     assert len(vector.upserts) == 1
+
+
+def test_pipeline_writes_optional_logs():
+    dialogue_logger = FakeDialogueLogger()
+    audit_logger = FakeAuditLogger()
+    pipeline, _, _, _, _ = build_pipeline(
+        dialogue_logger=dialogue_logger, audit_logger=audit_logger
+    )
+
+    response = pipeline.chat("SV002", "P1", "hello")
+
+    assert dialogue_logger.calls == [
+        ("P1", "SV002", "hello", "Hey there.", "friendly")
+    ]
+    assert audit_logger.calls[0]["slot"] == response.slot
+    assert audit_logger.calls[0]["audit"]["filter_allowed"] is True

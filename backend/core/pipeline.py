@@ -18,12 +18,16 @@ class DialoguePipeline:
         vector_store: Any,
         relationship_manager: Any,
         agent_runtime: Any,
+        dialogue_logger: Any | None = None,
+        audit_logger: Any | None = None,
     ):
         self.registry = registry
         self.memory_store = memory_store
         self.vector_store = vector_store
         self.relationship_manager = relationship_manager
         self.agent_runtime = agent_runtime
+        self.dialogue_logger = dialogue_logger
+        self.audit_logger = audit_logger
 
     def chat(self, npc_id: str, player_id: str, message: str) -> ChatResponse:
         npc_model = self.registry.get_npc(npc_id)
@@ -92,7 +96,7 @@ class DialoguePipeline:
             player_id, npc_id, message, emotion, denied
         )
 
-        return ChatResponse(
+        response = ChatResponse(
             npc_id=npc_id,
             player_id=player_id,
             reply=reply,
@@ -107,3 +111,16 @@ class DialoguePipeline:
                 "retrieval": evidence_result["audit"],
             },
         )
+        if self.dialogue_logger:
+            self.dialogue_logger.log(player_id, npc_id, message, reply, emotion)
+        if self.audit_logger:
+            self.audit_logger.log(
+                {
+                    "player_id": player_id,
+                    "npc_id": npc_id,
+                    "slot": route["slot"],
+                    "emotion": emotion,
+                    "audit": response.audit,
+                }
+            )
+        return response

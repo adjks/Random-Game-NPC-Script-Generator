@@ -6,6 +6,8 @@ from backend.agents import NPCAgentRuntime
 from backend.config import Settings
 from backend.core.pipeline import DialoguePipeline
 from backend.core.registry import NPCRegistry
+from backend.logging_utils.audit_logger import AuditLogger
+from backend.logging_utils.dialogue_logger import DialogueLogger
 from backend.memory.store import MemoryStore
 from backend.memory.vector_store import HashEmbeddingProvider, VectorMemoryStore
 from backend.models import ChatRequest
@@ -32,6 +34,8 @@ class NPCService:
         )
         self.relationship_manager = RelationshipManager(self.memory_store)
         self._agent_runtime = agent_runtime
+        self.dialogue_logger = DialogueLogger(settings.logs_dir)
+        self.audit_logger = AuditLogger(settings.logs_dir)
         self.state_manager = TownStateManager(
             self.registry, BatchStatusGenerator(agent_runtime)
         )
@@ -58,6 +62,8 @@ class NPCService:
             vector_store=self.vector_store,
             relationship_manager=self.relationship_manager,
             agent_runtime=self.agent_runtime,
+            dialogue_logger=self.dialogue_logger,
+            audit_logger=self.audit_logger,
         )
         return pipeline.chat(request.npc_id, request.player_id, request.message)
 
