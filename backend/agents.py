@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from urllib.parse import urlparse
 
 from backend.runtime.json_utils import parse_json_object
 
@@ -34,7 +35,7 @@ class NPCAgentRuntime:
         llm = ChatOpenAI(
             model=settings.llm_model_id,
             api_key=settings.llm_api_key or None,
-            base_url=settings.llm_base_url,
+            base_url=_normalize_base_url(settings.llm_base_url),
             temperature=0.7,
         )
         return cls(llm=llm)
@@ -119,3 +120,14 @@ def _normalize_emotion(value: object) -> str | None:
         return None
     normalized = value.strip().lower()
     return normalized or None
+
+
+def _normalize_base_url(value: str | None) -> str | None:
+    if not value:
+        return None
+
+    normalized = value.strip().rstrip("/")
+    parsed = urlparse(normalized)
+    if parsed.netloc == "api.deepseek.com" and parsed.path in ("", "/"):
+        return f"{normalized}/v1"
+    return normalized

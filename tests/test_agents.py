@@ -5,6 +5,7 @@ import builtins
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backend.agents import NPCAgentRuntime
+from backend.agents import _normalize_base_url
 from backend.config import Settings
 from backend.runtime.json_utils import parse_json_object
 
@@ -182,3 +183,13 @@ def test_from_settings_raises_clear_error_when_langchain_openai_missing(monkeypa
 
     assert "langchain_openai" in message
     assert "pip install langchain-openai" in message
+
+
+def test_deepseek_base_url_is_normalized_to_openai_compatible_v1():
+    assert _normalize_base_url("https://api.deepseek.com") == "https://api.deepseek.com/v1"
+    assert _normalize_base_url("https://api.deepseek.com/") == "https://api.deepseek.com/v1"
+    assert _normalize_base_url("https://api.deepseek.com/v1") == "https://api.deepseek.com/v1"
+    assert (
+        _normalize_base_url("https://dashscope-intl.aliyuncs.com/compatible-mode/v1")
+        == "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+    )

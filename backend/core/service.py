@@ -2,18 +2,32 @@ from __future__ import annotations
 
 from typing import Any
 
-from backend.agents import NPCAgentRuntime
-from backend.config import Settings
-from backend.core.pipeline import DialoguePipeline
-from backend.core.registry import NPCRegistry
-from backend.logging_utils.audit_logger import AuditLogger
-from backend.logging_utils.dialogue_logger import DialogueLogger
-from backend.memory.store import MemoryStore
-from backend.memory.vector_store import HashEmbeddingProvider, VectorMemoryStore
-from backend.models import ChatRequest
-from backend.town.batch_generator import BatchStatusGenerator
-from backend.town.relationship_manager import RelationshipManager
-from backend.town.state_manager import TownStateManager
+try:
+    from backend.agents import NPCAgentRuntime
+    from backend.config import Settings
+    from backend.core.pipeline import DialoguePipeline
+    from backend.core.registry import NPCRegistry
+    from backend.logging_utils.audit_logger import AuditLogger
+    from backend.logging_utils.dialogue_logger import DialogueLogger
+    from backend.memory.store import MemoryStore
+    from backend.memory.vector_store import HashEmbeddingProvider, VectorMemoryStore
+    from backend.models import ChatRequest
+    from backend.town.batch_generator import BatchStatusGenerator
+    from backend.town.relationship_manager import RelationshipManager
+    from backend.town.state_manager import TownStateManager
+except ImportError:
+    from agents import NPCAgentRuntime
+    from config import Settings
+    from core.pipeline import DialoguePipeline
+    from core.registry import NPCRegistry
+    from logging_utils.audit_logger import AuditLogger
+    from logging_utils.dialogue_logger import DialogueLogger
+    from memory.store import MemoryStore
+    from memory.vector_store import HashEmbeddingProvider, VectorMemoryStore
+    from models import ChatRequest
+    from town.batch_generator import BatchStatusGenerator
+    from town.relationship_manager import RelationshipManager
+    from town.state_manager import TownStateManager
 
 
 class NPCService:

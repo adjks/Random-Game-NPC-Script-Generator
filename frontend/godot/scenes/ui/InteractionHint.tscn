@@ -1,0 +1,27 @@
+[gd_scene load_steps=2 format=3 uid="uid://cybertown_interaction_hint"]
+
+[ext_resource type="Script" path="res://scripts/ui/interaction_hint.gd" id="1"]
+
+[node name="InteractionHint" type="Control"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -312.0
+offset_right = 150.0
+offset_bottom = -264.0
+script = ExtResource("1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Label" type="Label" parent="Panel"]
+layout_mode = 2
+text = "Press E to talk"
+horizontal_alignment = 1
+vertical_alignment = 1

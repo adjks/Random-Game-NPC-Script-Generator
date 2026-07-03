@@ -2,6 +2,8 @@ from pathlib import Path
 import sys
 
 from fastapi.testclient import TestClient
+from openai import APIConnectionError
+from httpx import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -50,6 +52,16 @@ class FakeService:
         }
 
 
+class FakeLLMErrorService(FakeService):
+    def chat(self, request):
+        raise RuntimeError("langchain_openai is required for chat")
+
+
+class FakeLLMConnectionErrorService(FakeService):
+    def chat(self, request):
+        raise APIConnectionError(request=Request("POST", "https://example.test/v1/chat/completions"))
+
+
 def test_health_route():
     client = TestClient(create_app(FakeService()))
 
@@ -65,6 +77,28 @@ def test_chat_route():
 
     assert response.status_code == 200
     assert response.json()["reply"] == "hello"
+
+
+def test_chat_runtime_error_returns_frontend_safe_json():
+    client = TestClient(create_app(FakeLLMErrorService()))
+
+    response = client.post(
+        "/chat", json={"npc_id": "SV001", "player_id": "P1", "message": "hello"}
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"]["error"] == "LLM not configured"
+
+
+def test_chat_openai_connection_error_returns_frontend_safe_json():
+    client = TestClient(create_app(FakeLLMConnectionErrorService()))
+
+    response = client.post(
+        "/chat", json={"npc_id": "SV001", "player_id": "P1", "message": "hello"}
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"]["error"] == "LLM connection failed"
 
 
 def test_status_route_is_not_shadowed_by_npc_id_route():

@@ -1,10 +1,24 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
+import sys
+from pathlib import Path
 
-from backend.config import Settings
-from backend.core.service import NPCService
-from backend.models import ChatRequest
+from fastapi import FastAPI, HTTPException
+from openai import APIConnectionError, APIError
+
+PACKAGE_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = PACKAGE_ROOT.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+try:
+    from backend.config import Settings
+    from backend.core.service import NPCService
+    from backend.models import ChatRequest
+except ImportError:
+    from config import Settings
+    from core.service import NPCService
+    from models import ChatRequest
 
 
 def create_app(service=None) -> FastAPI:
@@ -45,7 +59,27 @@ def create_app(service=None) -> FastAPI:
 
     @app.post("/chat")
     def chat(request: ChatRequest):
-        return current_service().chat(request)
+        try:
+            return current_service().chat(request)
+        except RuntimeError as exc:
+            message = str(exc)
+            if "langchain_openai" in message or "LLM" in message or "API key" in message:
+                raise HTTPException(
+                    status_code=503,
+                    detail={
+                        "error": "LLM not configured",
+                        "message": message,
+                    },
+                ) from exc
+            raise
+        except (APIConnectionError, APIError) as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error": "LLM connection failed",
+                    "message": str(exc),
+                },
+            ) from exc
 
     return app
 
